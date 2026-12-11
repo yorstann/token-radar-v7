@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Launch Radar — 342 pre-token protocols, fitted on the snapshot</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Token Launch Radar</h1>
+    <p class="sub">198 launch candidates (plus 144 shadow rows) with no token recorded in DeFiLlama, ranked by an implied value fitted on the snapshot's own tokenized protocols. Snapshot 2026-11-14, DeFiLlama. Model radar-7.</p>
+  </div>
+  <div class="topmeta"><span id="asof"></span><span id="src"></span></div>
+</header>
+
+<section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+<nav class="views">
+  <button data-view="board" class="on">Board</button>
+  <button data-view="method">Method &amp; fit</button>
+  <button data-view="live">Live tokens</button>
+</nav>
+
+<main>
+<section id="view-board" class="view">
+  <div class="controls">
+    <input id="q" type="search" placeholder="Search name or slug…" aria-label="Search">
+    <select id="cat" aria-label="Category"><option value="">All categories</option></select>
+    <label class="chk"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+    <label class="chk"><input id="showShadow" type="checkbox"> Show shadow rows</label>
+    <select id="sort" aria-label="Sort">
+      <option value="value">Implied value ↓</option>
+      <option value="valueAsc">Implied value ↑</option>
+      <option value="signal">Signal ↓</option>
+      <option value="tvl">TVL ↓</option>
+      <option value="mom">7d change ↓</option>
+      <option value="age">Age ↓</option>
+    </select>
+    <span id="rowCount" class="count"></span>
+  </div>
+  <p class="hint">Click a row for its factor breakdown and farm plan. <b>Signal</b> is the fitted value's percentile on the board (0–100) — the model's view before the shadow haircut; it uses no age or 7d change. <b>Shadow</b> rows are exchanges, bridges, wrapped/staked products or versioned pools: hidden by default, their fitted value carries a 4× analyst haircut and no launch is expected from them. Ranks are candidate ranks (1–198) while shadow rows are hidden; show them to see board ranks 1–342. Values are the model's claims, not a promise of a launch.</p>
+  <table class="board">
+    <colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:108px"><col style="width:168px"><col style="width:132px"><col style="width:104px"><col style="width:64px"><col style="width:56px"><col style="width:28px"></colgroup>
+    <thead><tr><th>#</th><th>Protocol</th><th data-sort="signal" class="sortable">Signal <span class="arrow"></span></th><th data-sort="value" class="sortable">Implied value <span class="arrow"></span></th><th>80% band</th><th>Farm cost</th><th data-sort="tvl" class="sortable">TVL <span class="arrow"></span></th><th data-sort="mom" class="sortable">7d <span class="arrow"></span></th><th data-sort="age" class="sortable">Age <span class="arrow"></span></th><th></th></tr></thead>
+    <tbody id="boardBody"></tbody>
+  </table>
+</section>
+
+<section id="view-detail" class="view" hidden>
+  <button id="backBtn" class="back">← Back to the board</button>
+  <div id="detail"></div>
+</section>
+
+<section id="view-method" class="view" hidden>
+  <h2>Method &amp; fit diagnostics</h2>
+  <p>The model is fitted on the snapshot itself, at runtime, from the 128 tokenized protocols whose market cap is greater than zero. Sixteen tokenized records carry a market cap of zero or less (dead or zero-cap tokens) and are excluded from fitting. The target is log market cap; the line is a Huber-robust fit on log TVL, and each category then gets a shrunk offset on the residuals. Nothing in the model names a protocol: every row is scored by the same functions of its own record. The snapshot is dated 2026-11-14, four weeks before this entry was built: "no token recorded" means no token recorded in DeFiLlama as of that date, and a protocol may have launched since — the Live tokens tab lists the ones trading now.</p>
+  <p class="formula">log(mcap) = 6.4624 + 0.5517 · log(TVL) + category offset (shrink 20), Huber δ = 1.345</p>
+  <p>Implied value = exp(fitted log value), times 0.25 for shadow rows. The band is the 80% interval of the leave-one-out residuals, [−2.676, +2.182] log units — wide on purpose: market cap varies about 8× around the fit even among tokenized protocols, so the ranking is the signal and the band is the honesty. In-sample residual sd is 2.078 log units.</p>
+  <h3>Held-out validation</h3>
+  <p>Every fitted quantity is learned on the training side only. A term is kept only when it improves held-out error in <b>both</b> validations. Typical error is exp(mean abs log error): ×4.9 on the 5-fold means the model's dollar value is typically off by about a factor of five. The band is wide because TVL explains little of market-cap variation. The two baselines are scored on the same splits — the model beats both on every validation, so the fit adds real signal, just not much of it.</p>
+  <table class="diag">
+    <thead><tr><th>Validation</th><th>R² (log)</th><th>Typical error</th><th>Mean abs log error</th><th>n</th></tr></thead>
+    <tbody>
+      <tr><td>5-fold (index mod 5, slug order)</td><td>0.150</td><td>×4.9</td><td>1.596</td><td>128</td></tr>
+      <tr><td>5-fold — median mcap/TVL ratio (baseline)</td><td>−0.003</td><td>×6.0</td><td>1.794</td><td>128</td></tr>
+      <tr><td>5-fold — intercept-only (baseline)</td><td>−0.054</td><td>×6.3</td><td>1.834</td><td>128</td></tr>
+      <tr><td>Time split (older train / newer test)</td><td>0.283</td><td>×3.7</td><td>1.310</td><td>48</td></tr>
+      <tr><td>Time split — median mcap/TVL ratio (baseline)</td><td>0.115</td><td>×4.5</td><td>1.512</td><td>48</td></tr>
+      <tr><td>Time split — intercept-only (baseline)</td><td>−0.005</td><td>×5.1</td><td>1.634</td><td>48</td></tr>
+      <tr><td>Leave-one-out</td><td>0.171</td><td>×4.8</td><td>1.577</td><td>128</td></tr>
+    </tbody>
+  </table>
+  <h3>Ranks are not precise</h3>
+  <p>Each row's fitted value carries a typical error of about ×4.9, while neighbouring rows differ by a few percent — so ranks move a lot under a typical error. Bootstrapping the leave-one-out residuals (200 draws: each row's fitted value shifted by one resampled training residual, board re-ranked) gives an 80% rank interval per row: the rank-1 row (Sentora Curator) lands between 7th and 138th; the rank-40 row between 22nd and 269th. Read the board as a strong group and a weak group, not as a precise ordering within either. The detail view shows each row's interval. The 80% value band comes from leave-one-out residuals on already-tokenized protocols; its coverage on pre-token protocols is untested — a pre-token protocol's error could be wider still.</p>
+  <h3>Ablation — kept and dropped terms</h3>
+  <p>The brief names TVL, 7d growth and age as the model's inputs. Only TVL (plus the category offsets) survives held-out validation: the table shows what each other term costs on both validations. Deltas are mean absolute log error against the kept model; negative means the term helped. The kept model is the Huber line on log TVL plus shrunk category offsets (5-fold MALE 1.596, time-split 1.310).</p>
+  <table class="diag">
+    <thead><tr><th>Term</th><th>Verdict</th><th>5-fold Δ</th><th>Time-split Δ</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>log TVL</td><td class="kept">Kept</td><td>—</td><td>—</td><td>The line itself: the only continuous term that survives both validations.</td></tr>
+      <tr><td>Category offsets (shrink 20)</td><td class="kept">Kept</td><td>−0.015</td><td>−0.008</td><td>Shrunk mean residual per category; beats no-offset by 0.015 / 0.008.</td></tr>
+      <tr><td>Huber IRLS (δ 1.345)</td><td class="kept">Kept</td><td>−0.010</td><td>−0.013</td><td>Robust line over plain OLS: eight protocols sit 4+ log units off the line.</td></tr>
+      <tr><td>log age</td><td class="drop">Dropped</td><td>+0.040</td><td>+0.145</td><td>Age does not predict market cap here; adding it hurts both validations.</td></tr>
+      <tr><td>Chain count (log1p)</td><td class="drop">Dropped</td><td>+0.022</td><td>+0.006</td><td>More chains add nothing once TVL is in.</td></tr>
+      <tr><td>7d momentum (tanh)</td><td class="drop">Dropped</td><td>+0.013</td><td>+0.031</td><td>One down week for the whole market; the signal is noise.</td></tr>
+      <tr><td>log TVL × log age</td><td class="drop">Dropped</td><td>+0.048</td><td>+0.247</td><td>The interaction is noise on 128 rows.</td></tr>
+      <tr><td>log age squared</td><td class="drop">Dropped</td><td>+0.068</td><td>+2.250</td><td>Catastrophic on the time split: the curve extrapolates off a cliff for newer protocols.</td></tr>
+      <tr><td>Momentum × log TVL</td><td class="drop">Dropped</td><td>+0.036</td><td>−0.002</td><td>Mixed: worse on k-fold, a hair better on the time split. Fails the both-validations rule.</td></tr>
+      <tr><td>Ridge (λ 10)</td><td class="drop">Dropped</td><td>+0.052</td><td>+0.112</td><td>Shrinking the two-parameter line only adds bias.</td></tr>
+      <tr><td>OLS + Huber ensemble</td><td class="drop">Dropped</td><td>+0.004</td><td>+0.006</td><td>Averaging with OLS re-admits the outliers Huber removed.</td></tr>
+      <tr><td>Drop CEX rows from training</td><td class="drop">Tested, not adopted</td><td>−0.004</td><td>−0.018</td><td>Helps both validations a touch, but fails the leave-one-out tiebreak (+0.002) and the gain is inside noise.</td></tr>
+    </tbody>
+  </table>
+  <h3>Calibration — predicted vs actual (leave-one-out, deciles)</h3>
+  <p>Median actual over median predicted per decile of predicted value. No strong systematic bias; the scatter is the story, with 12–13 protocols per decile.</p>
+  <table class="diag">
+    <thead><tr><th>Decile</th><th>n</th><th>Median predicted</th><th>Median actual</th><th>Ratio</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>12</td><td>$3.3M</td><td>$4.4M</td><td>1.36</td></tr>
+      <tr><td>2</td><td>13</td><td>$4.0M</td><td>$6.7M</td><td>1.73</td></tr>
+      <tr><td>3</td><td>13</td><td>$4.6M</td><td>$3.6M</td><td>0.75</td></tr>
+      <tr><td>4</td><td>13</td><td>$5.2M</td><td>$5.7M</td><td>1.00</td></tr>
+      <tr><td>5</td><td>13</td><td>$6.9M</td><td>$8.9M</td><td>1.40</td></tr>
+      <tr><td>6</td><td>12</td><td>$9.9M</td><td>$13M</td><td>1.28</td></tr>
+      <tr><td>7</td><td>13</td><td>$13M</td><td>$9.7M</td><td>0.83</td></tr>
+      <tr><td>8</td><td>13</td><td>$16M</td><td>$19M</td><td>1.13</td></tr>
+      <tr><td>9</td><td>13</td><td>$41M</td><td>$30M</td><td>0.70</td></tr>
+      <tr><td>10</td><td>13</td><td>$110M</td><td>$130M</td><td>1.00</td></tr>
+    </tbody>
+  </table>
+  <h3>Shadow rows and the haircut</h3>
+  <p>144 of the 342 rows are shadow rows: exchanges, bridges, liquid-staking and restaking products, wrapped or staked products, or versioned pools — the same rule the watchlist uses to exclude launch candidates. Their TVL is custodial or wrapped balances, not protocol-owned value, so the fitted relation overstates them. Their implied value carries a 4× haircut (×0.25) and a Shadow flag. <b>That haircut is an analyst prior, not a fitted number:</b> no validation can price it, because no shadow row has a market cap to learn from. The CEX category offset is +0.21, so the offset and the haircut pull in opposite directions and the haircut wins by design — the page says so rather than hiding it.</p>
+  <p>How much the haircut decides the top of the board:</p>
+  <table class="diag">
+    <thead><tr><th>Haircut</th><th>Shadow rows in top 10</th><th>First shadow row</th></tr></thead>
+    <tbody>
+      <tr><td>×0.1</td><td>0</td><td>— (none in top 10)</td></tr>
+      <tr><td>×0.25 (used)</td><td>5</td><td>Bybit, #4</td></tr>
+      <tr><td>×0.5</td><td>7</td><td>Bybit, #1</td></tr>
+      <tr><td>×1.0 (no haircut)</td><td>10</td><td>Bybit, #1</td></tr>
+    </tbody>
+  </table>
+  <p>Because the haircut alone moves five shadow rows in and out of the top 10, the board hides shadow rows by default: its top 10 is genuine candidates at any haircut, and the shadow rows sit in a separate view for completeness. A shadow row's band spans the prior's sensitivity range instead of the point haircut — its low uses ×0.1 and its high ×0.5 — so the band is wider than a candidate's by ln 5 on top of the residual band, and the haircut's uncertainty is visible instead of hidden.</p>
+  <p>Detection rules — how many board rows each rule flags. The rules overlap: 25 rows match two or more, so the counts sum to more than 144.</p>
+  <table class="diag">
+    <thead><tr><th>Rule</th><th>Rows flagged</th></tr></thead>
+    <tbody>
+      <tr><td>Category CEX</td><td>42</td></tr>
+      <tr><td>Category Liquid Staking</td><td>38</td></tr>
+      <tr><td>Category Bridge</td><td>28</td></tr>
+      <tr><td>Category Canonical Bridge</td><td>15</td></tr>
+      <tr><td>Category Liquid Restaking</td><td>3</td></tr>
+      <tr><td>Category Restaked BTC</td><td>2</td></tr>
+      <tr><td>Wrapped / staked / staking in the name</td><td>20</td></tr>
+      <tr><td>Versioned name (v2, 2.0, …)</td><td>11</td></tr>
+      <tr><td>Exchange name prefix (Binance, Bybit, Coinbase, …)</td><td>14</td></tr>
+      <tr><td><b>Total shadow rows</b></td><td><b>144</b></td></tr>
+    </tbody>
+  </table>
+  <p>One naming note: Bitfinex has a token (LEO) in the real world, yet it is a shadow row here — the snapshot records no token for it, and "no token recorded" means no token recorded in DeFiLlama as of 2026-11-14, not that none exists. All 40 watchlist protocols are on the board.</p>
+  <h3>Farm plans</h3>
+  <p>Every candidate row carries a six-step plan on its cheapest chain on record, with chain-specific gas (Ethereum ≈$8 a transaction, Solana ≈$0.01, most others $0.02–$0.25), so every gas figure in one plan comes from the same chain and the numbers agree with each other. Capital scales with TVL ($50–$250) and the hold window with age (30–60 days); the plan's total — gas plus capital at risk plus active time — is printed with it and in the board's Cost column. Step 4's hold assumes the protocol snapshots activity more than once; no points program is announced, so the deposit is a normal position, not a promised airdrop. Shadow rows have no farm plan: no launch is expected from them.</p>
+  <h3>What the model cannot do</h3>
+  <p>It does not predict whether or when a token is issued, and it cannot see fees, users, or a team's plans — the snapshot carries none of those. A high implied value means the protocol is large for its fitted value, not that a launch is coming. Treat the band, not the point value, as the honest answer.</p>
+</section>
+
+<section id="view-live" class="view" hidden>
+  <h2>Live tokens — already trading</h2>
+  <p>These protocols already have a token, so the board shows the market's own value, never a model's. They are kept apart from the ranked board on purpose: a launch radar ranks what has not launched yet.</p>
+  <table class="board">
+    <thead><tr><th>Protocol</th><th>Market cap</th><th>TVL</th><th>7d</th></tr></thead>
+    <tbody id="liveBody"></tbody>
+  </table>
+</section>
+</main>
+
+<footer>
+  <p>Source: DeFiLlama protocols, snapshot 2026-11-14 — four weeks old at build time. "No token recorded" means no token in DeFiLlama as of that date; a protocol may have launched since. Values are the model's claims from that snapshot; they are not investment advice and not a prediction of any launch.</p>
+</footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
